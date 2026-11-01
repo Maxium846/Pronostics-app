@@ -1,0 +1,58 @@
+package com.pronoleague.backend.infrastructure.persistence;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Component;
+
+import com.pronoleague.backend.domain.exception.EmailAlreadyUsedException;
+import com.pronoleague.backend.domain.exception.PseudoAlreadyUsedException;
+import com.pronoleague.backend.domain.model.Email;
+import com.pronoleague.backend.domain.model.User;
+import com.pronoleague.backend.domain.port.out.UserRepository;
+
+/**
+ * Adaptateur : branche PostgreSQL (via Spring Data) sur le port UserRepository du domaine.
+ * Il convertit entre le record User (domaine) et l'entité JPA (base).
+ */
+@Component
+class UserRepositoryAdapter implements UserRepository {
+
+    private final SpringDataUserRepository jpaRepository;
+
+    UserRepositoryAdapter(SpringDataUserRepository jpaRepository) {
+        this.jpaRepository = jpaRepository;
+    }
+
+    @Override
+    public User save(User user) {
+        try {
+            UserJpaEntity saved = jpaRepository.saveAndFlush(toEntity(user));
+            return toDomain(saved);
+        } catch (DataIntegrityViolationException e) {
+            // Deux inscriptions simultanées : la contrainte d'unicité de la base a tranché.
+            if (jpaRepository.existsByEmail(user.email().value())) {
+                throw new EmailAlreadyUsedException();
+            }
+            throw new PseudoAlreadyUsedException();
+        }
+    }
+
+    @Override
+    public boolean existsByEmail(Email email) {
+        return jpaRepository.existsByEmail(email.value());
+    }
+
+    @Override
+    public boolean existsByPseudo(String pseudo) {
+        return jpaRepository.existsByPseudoIgnoreCase(pseudo);
+    }
+
+    private UserJpaEntity toEntity(User user) {
+        return new UserJpaEntity(user.id(), user.email().value(), user.pseudo(),
+                user.passwordHash(), user.createdAt());
+    }
+
+    private User toDomain(UserJpaEntity entity) {
+        return new User(entity.getId(), new Email(entity.getEmail()), entity.getPseudo(),
+                entity.getPasswordHash(), entity.getCreatedAt());
+    }
+}

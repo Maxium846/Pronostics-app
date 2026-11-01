@@ -34,6 +34,7 @@ public class SecurityConfig {
                 // Le navigateur envoie une requête OPTIONS avant les appels cross-origin (CORS preflight)
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/actuator/health/**", "/api/ping").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                 .anyRequest().authenticated()
             );
         return http.build();

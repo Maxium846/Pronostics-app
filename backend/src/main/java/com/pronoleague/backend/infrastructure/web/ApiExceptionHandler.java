@@ -1,0 +1,47 @@
+package com.pronoleague.backend.infrastructure.web;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.pronoleague.backend.domain.exception.EmailAlreadyUsedException;
+import com.pronoleague.backend.domain.exception.InvalidPasswordException;
+import com.pronoleague.backend.domain.exception.PseudoAlreadyUsedException;
+
+/**
+ * Traduit les erreurs métier du domaine en réponses HTTP claires.
+ */
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    ResponseEntity<ErrorResponse> motDePasseInvalide(InvalidPasswordException e) {
+        return reponse(HttpStatus.BAD_REQUEST, "INVALID_PASSWORD", e.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<ErrorResponse> donneeInvalide(IllegalArgumentException e) {
+        return reponse(HttpStatus.BAD_REQUEST, "INVALID_INPUT", e.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ErrorResponse> champsManquants(MethodArgumentNotValidException e) {
+        return reponse(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Tous les champs sont obligatoires");
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    ResponseEntity<ErrorResponse> emailDejaUtilise(EmailAlreadyUsedException e) {
+        return reponse(HttpStatus.CONFLICT, "EMAIL_ALREADY_USED", e.getMessage());
+    }
+
+    @ExceptionHandler(PseudoAlreadyUsedException.class)
+    ResponseEntity<ErrorResponse> pseudoDejaUtilise(PseudoAlreadyUsedException e) {
+        return reponse(HttpStatus.CONFLICT, "PSEUDO_ALREADY_USED", e.getMessage());
+    }
+
+    private ResponseEntity<ErrorResponse> reponse(HttpStatus status, String code, String message) {
+        return ResponseEntity.status(status).body(new ErrorResponse(code, message));
+    }
+}
