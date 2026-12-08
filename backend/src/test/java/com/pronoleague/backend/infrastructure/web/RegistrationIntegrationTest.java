@@ -79,6 +79,16 @@ class RegistrationIntegrationTest {
     }
 
     @Test
+    void un_email_trop_long_est_refuse_en_400_et_non_comme_un_doublon() throws Exception {
+        String suffixe = suffixeUnique();
+        String emailTropLong = "a".repeat(250) + "@test.fr";
+
+        inscrire(emailTropLong, "l" + suffixe, "motdepasse123")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void un_mot_de_passe_trop_court_est_refuse() throws Exception {
         String suffixe = suffixeUnique();
 

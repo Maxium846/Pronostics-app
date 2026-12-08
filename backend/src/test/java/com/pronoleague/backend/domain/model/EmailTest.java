@@ -30,6 +30,19 @@ class EmailTest {
         assertEquals(new Email("max@test.fr"), new Email(" MAX@test.fr"));
     }
 
+    @Test
+    void accepte_un_email_de_254_caracteres() {
+        String local = "a".repeat(64);
+        String domaine = "b".repeat(254 - 64 - 1 - 3) + ".fr"; // 254 au total
+        assertEquals(254, new Email(local + "@" + domaine).value().length());
+    }
+
+    @Test
+    void refuse_un_email_de_plus_de_254_caracteres() {
+        String tropLong = "a".repeat(64) + "@" + "b".repeat(187) + ".fr"; // 255
+        assertThrows(IllegalArgumentException.class, () -> new Email(tropLong));
+    }
+
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {

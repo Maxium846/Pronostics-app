@@ -2,6 +2,7 @@ package com.pronoleague.backend.infrastructure.web;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -29,6 +30,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ErrorResponse> champsManquants(MethodArgumentNotValidException e) {
         return reponse(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Tous les champs sont obligatoires");
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<ErrorResponse> corpsIllisible(HttpMessageNotReadableException e) {
+        return reponse(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "Le corps de la requête n'est pas un JSON valide");
     }
 
     @ExceptionHandler(EmailAlreadyUsedException.class)

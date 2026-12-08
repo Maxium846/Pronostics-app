@@ -107,6 +107,13 @@ class AuthControllerTest {
     }
 
     @Test
+    void json_mal_forme_renvoie_400_au_format_de_l_api() throws Exception {
+        appel("{pas du json")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    @Test
     void champs_manquants_renvoient_400() throws Exception {
         appel("{\"email\":\"max@test.fr\"}")
                 .andExpect(status().isBadRequest())

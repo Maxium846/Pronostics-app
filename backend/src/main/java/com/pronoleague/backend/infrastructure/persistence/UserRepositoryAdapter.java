@@ -32,7 +32,12 @@ class UserRepositoryAdapter implements UserRepository {
             if (jpaRepository.existsByEmail(user.email().value())) {
                 throw new EmailAlreadyUsedException();
             }
-            throw new PseudoAlreadyUsedException();
+            if (jpaRepository.existsByPseudoIgnoreCase(user.pseudo())) {
+                throw new PseudoAlreadyUsedException();
+            }
+            // Autre violation (valeur trop longue, colonne manquante...) : ce n'est pas un doublon,
+            // on ne la déguise pas en erreur métier.
+            throw e;
         }
     }
 

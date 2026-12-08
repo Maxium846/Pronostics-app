@@ -17,8 +17,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Règles de sécurité HTTP de l'application.
- * Pour l'instant : seules la santé de l'appli et la route de test sont publiques.
- * Tout le reste exige une authentification (qui viendra avec le module comptes).
+ * Routes publiques : la santé de l'appli, la route de test et l'inscription.
+ * Tout le reste exige une authentification (qui viendra avec la connexion et le JWT).
  */
 @Configuration
 public class SecurityConfig {
