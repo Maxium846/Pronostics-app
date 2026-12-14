@@ -1,4 +1,4 @@
-import { getToken } from '../auth/token';
+import { clearToken, getToken } from '../auth/token';
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -15,6 +15,10 @@ export async function apiFetch(path, options = {}) {
   });
 
   if (!response.ok) {
+    // 401 alors qu'on avait envoyé un jeton : il est expiré ou invalide, on l'oublie
+    if (response.status === 401 && token) {
+      clearToken();
+    }
     // L'API renvoie { code, message } pour ses erreurs ; certaines réponses (401, 403) n'ont pas de corps.
     let data = null;
     try {
