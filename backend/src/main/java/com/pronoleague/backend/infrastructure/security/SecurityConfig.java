@@ -10,6 +10,8 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -39,8 +41,20 @@ public class SecurityConfig {
             )
             // Lit l'en-tête "Authorization: Bearer <jeton>", vérifie le JWT avec le JwtDecoder de JwtConfig.
             // Jeton absent, falsifié ou expiré : réponse 401.
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+            .oauth2ResourceServer(oauth2 -> oauth2
+                .bearerTokenResolver(bearerTokenResolver())
+                .jwt(Customizer.withDefaults()));
         return http.build();
+    }
+
+    /**
+     * Où lire le jeton. Par défaut, Spring vérifie l'en-tête Authorization sur TOUTES les routes,
+     * même publiques : un vieux jeton expiré envoyé à l'inscription provoquerait un 401.
+     * Les routes /api/auth/** (inscription, connexion) ignorent donc tout jeton reçu.
+     */
+    static BearerTokenResolver bearerTokenResolver() {
+        DefaultBearerTokenResolver parDefaut = new DefaultBearerTokenResolver();
+        return request -> request.getRequestURI().startsWith("/api/auth/") ? null : parDefaut.resolve(request);
     }
 
     /**

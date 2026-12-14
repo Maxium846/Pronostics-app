@@ -74,6 +74,17 @@ class AuthControllerTest {
     }
 
     @Test
+    void un_vieux_jeton_invalide_n_empeche_pas_l_inscription() throws Exception {
+        User user = new User(UUID.randomUUID(), new Email("max@test.fr"), "max", "hash", Instant.now());
+        when(registerUserUseCase.register(any(RegisterUserCommand.class))).thenReturn(user);
+
+        mockMvc.perform(post("/api/auth/register")
+                        .header("Authorization", "Bearer jeton-expire-ou-invalide")
+                        .contentType(MediaType.APPLICATION_JSON).content(CORPS_VALIDE))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void email_deja_utilise_renvoie_409() throws Exception {
         when(registerUserUseCase.register(any(RegisterUserCommand.class)))
                 .thenThrow(new EmailAlreadyUsedException());
