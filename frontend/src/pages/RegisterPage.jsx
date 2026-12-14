@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { apiFetch } from '../api/client'
 import './RegisterPage.css'
 
@@ -24,7 +25,7 @@ function RegisterPage() {
       })
       setStatus({
         type: 'success',
-        message: `Compte créé pour ${user.pseudo} (${user.email})`,
+        message: `Compte créé pour ${user.pseudo} (${user.email}). Tu peux maintenant te connecter.`,
       })
       setForm(EMPTY_FORM)
     } catch (error) {
@@ -97,6 +98,10 @@ function RegisterPage() {
           {status.message}
         </p>
       )}
+
+      <p className="register__switch">
+        Déjà un compte ? <Link to="/connexion">Se connecter</Link>
+      </p>
     </section>
   )
 }
