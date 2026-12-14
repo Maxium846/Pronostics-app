@@ -8,8 +8,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.pronoleague.backend.domain.exception.EmailAlreadyUsedException;
+import com.pronoleague.backend.domain.exception.InvalidCredentialsException;
 import com.pronoleague.backend.domain.exception.InvalidPasswordException;
 import com.pronoleague.backend.domain.exception.PseudoAlreadyUsedException;
+import com.pronoleague.backend.domain.exception.UserNotFoundException;
 
 /**
  * Traduit les erreurs métier du domaine en réponses HTTP claires.
@@ -45,6 +47,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(PseudoAlreadyUsedException.class)
     ResponseEntity<ErrorResponse> pseudoDejaUtilise(PseudoAlreadyUsedException e) {
         return reponse(HttpStatus.CONFLICT, "PSEUDO_ALREADY_USED", e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ResponseEntity<ErrorResponse> identifiantsIncorrects(InvalidCredentialsException e) {
+        return reponse(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", e.getMessage());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    ResponseEntity<ErrorResponse> utilisateurIntrouvable(UserNotFoundException e) {
+        return reponse(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", e.getMessage());
     }
 
     private ResponseEntity<ErrorResponse> reponse(HttpStatus status, String code, String message) {

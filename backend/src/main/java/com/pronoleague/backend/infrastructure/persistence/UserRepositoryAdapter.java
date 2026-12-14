@@ -1,5 +1,8 @@
 package com.pronoleague.backend.infrastructure.persistence;
 
+import java.util.Optional;
+import java.util.UUID;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
@@ -49,6 +52,16 @@ class UserRepositoryAdapter implements UserRepository {
     @Override
     public boolean existsByPseudo(String pseudo) {
         return jpaRepository.existsByPseudoIgnoreCase(pseudo);
+    }
+
+    @Override
+    public Optional<User> findByEmail(Email email) {
+        return jpaRepository.findByEmail(email.value()).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<User> findById(UUID id) {
+        return jpaRepository.findById(id).map(this::toDomain);
     }
 
     private UserJpaEntity toEntity(User user) {

@@ -5,20 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.pronoleague.backend.domain.exception.EmailAlreadyUsedException;
 import com.pronoleague.backend.domain.exception.InvalidPasswordException;
 import com.pronoleague.backend.domain.exception.PseudoAlreadyUsedException;
-import com.pronoleague.backend.domain.model.Email;
 import com.pronoleague.backend.domain.model.User;
 import com.pronoleague.backend.domain.port.in.RegisterUserCommand;
-import com.pronoleague.backend.domain.port.out.PasswordHasher;
-import com.pronoleague.backend.domain.port.out.UserRepository;
 
 /**
  * Test unitaire du cas d'usage : aucun Spring, aucune base. On remplace les ports de sortie
@@ -26,34 +20,8 @@ import com.pronoleague.backend.domain.port.out.UserRepository;
  */
 class RegisterUserServiceTest {
 
-    /** Faux dépôt : une simple liste en mémoire. */
-    static class InMemoryUserRepository implements UserRepository {
-        final List<User> users = new ArrayList<>();
-
-        @Override
-        public User save(User user) {
-            users.add(user);
-            return user;
-        }
-
-        @Override
-        public boolean existsByEmail(Email email) {
-            return users.stream().anyMatch(u -> u.email().equals(email));
-        }
-
-        @Override
-        public boolean existsByPseudo(String pseudo) {
-            return users.stream().anyMatch(u -> u.pseudo().equalsIgnoreCase(pseudo));
-        }
-    }
-
-    /** Faux hacheur : reconnaissable et prévisible. */
-    static class FakePasswordHasher implements PasswordHasher {
-        @Override
-        public String hash(String motDePasseEnClair) {
-            return "hash:" + motDePasseEnClair;
-        }
-    }
+    // Les faux objets InMemoryUserRepository et FakePasswordHasher sont dans des fichiers à part,
+    // partagés avec LoginServiceTest et GetCurrentUserServiceTest.
 
     private InMemoryUserRepository repository;
     private RegisterUserService service;

@@ -7,7 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.pronoleague.backend.domain.model.AuthToken;
 import com.pronoleague.backend.domain.model.User;
+import com.pronoleague.backend.domain.port.in.LoginCommand;
+import com.pronoleague.backend.domain.port.in.LoginUseCase;
 import com.pronoleague.backend.domain.port.in.RegisterUserCommand;
 import com.pronoleague.backend.domain.port.in.RegisterUserUseCase;
 
@@ -22,9 +25,11 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final RegisterUserUseCase registerUserUseCase;
+    private final LoginUseCase loginUseCase;
 
-    public AuthController(RegisterUserUseCase registerUserUseCase) {
+    public AuthController(RegisterUserUseCase registerUserUseCase, LoginUseCase loginUseCase) {
         this.registerUserUseCase = registerUserUseCase;
+        this.loginUseCase = loginUseCase;
     }
 
     @PostMapping("/register")
@@ -33,5 +38,11 @@ public class AuthController {
         User user = registerUserUseCase.register(
                 new RegisterUserCommand(request.email(), request.pseudo(), request.motDePasse()));
         return RegisterResponse.from(user);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        AuthToken token = loginUseCase.login(new LoginCommand(request.email(), request.motDePasse()));
+        return LoginResponse.from(token);
     }
 }

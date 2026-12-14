@@ -19,4 +19,10 @@ class BCryptPasswordHasher implements PasswordHasher {
     public String hash(String motDePasseEnClair) {
         return encoder.encode(motDePasseEnClair);
     }
+
+    @Override
+    public boolean matches(String motDePasseEnClair, String empreinte) {
+        // BCrypt relit le sel stocké dans l'empreinte, rehache le mot de passe saisi et compare
+        return encoder.matches(motDePasseEnClair, empreinte);
+    }
 }

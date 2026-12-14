@@ -1,5 +1,8 @@
 package com.pronoleague.backend.domain.port.out;
 
+import java.util.Optional;
+import java.util.UUID;
+
 import com.pronoleague.backend.domain.model.Email;
 import com.pronoleague.backend.domain.model.User;
 
@@ -15,4 +18,8 @@ public interface UserRepository {
 
     /** La comparaison ignore la casse : "Max" et "max" désignent le même pseudo. */
     boolean existsByPseudo(String pseudo);
+
+    Optional<User> findByEmail(Email email);
+
+    Optional<User> findById(UUID id);
 }

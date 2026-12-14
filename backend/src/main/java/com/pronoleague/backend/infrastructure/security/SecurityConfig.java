@@ -17,8 +17,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Règles de sécurité HTTP de l'application.
- * Routes publiques : la santé de l'appli, la route de test et l'inscription.
- * Tout le reste exige une authentification (qui viendra avec la connexion et le JWT).
+ * Routes publiques : la santé de l'appli, la route de test, l'inscription et la connexion.
+ * Tout le reste exige un jeton JWT valide.
  */
 @Configuration
 public class SecurityConfig {
@@ -34,9 +34,12 @@ public class SecurityConfig {
                 // Le navigateur envoie une requête OPTIONS avant les appels cross-origin (CORS preflight)
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/actuator/health/**", "/api/ping").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                 .anyRequest().authenticated()
-            );
+            )
+            // Lit l'en-tête "Authorization: Bearer <jeton>", vérifie le JWT avec le JwtDecoder de JwtConfig.
+            // Jeton absent, falsifié ou expiré : réponse 401.
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
 

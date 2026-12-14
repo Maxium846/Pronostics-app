@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.pronoleague.backend.infrastructure.security.JwtConfig;
 import com.pronoleague.backend.infrastructure.security.SecurityConfig;
 
 /**
@@ -17,7 +18,7 @@ import com.pronoleague.backend.infrastructure.security.SecurityConfig;
  * Il vérifie nos règles de sécurité (SecurityConfig) sur la route de test.
  */
 @WebMvcTest(PingController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JwtConfig.class})
 class PingControllerSecurityTest {
 
     @Autowired
@@ -33,6 +34,6 @@ class PingControllerSecurityTest {
     @Test
     void une_route_inconnue_exige_une_authentification() throws Exception {
         mockMvc.perform(get("/api/route-inconnue"))
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().isUnauthorized());
     }
 }

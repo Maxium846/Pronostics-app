@@ -20,12 +20,17 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import com.pronoleague.backend.domain.exception.EmailAlreadyUsedException;
+import com.pronoleague.backend.domain.exception.InvalidCredentialsException;
 import com.pronoleague.backend.domain.exception.InvalidPasswordException;
 import com.pronoleague.backend.domain.exception.PseudoAlreadyUsedException;
+import com.pronoleague.backend.domain.model.AuthToken;
 import com.pronoleague.backend.domain.model.Email;
 import com.pronoleague.backend.domain.model.User;
+import com.pronoleague.backend.domain.port.in.LoginCommand;
+import com.pronoleague.backend.domain.port.in.LoginUseCase;
 import com.pronoleague.backend.domain.port.in.RegisterUserCommand;
 import com.pronoleague.backend.domain.port.in.RegisterUserUseCase;
+import com.pronoleague.backend.infrastructure.security.JwtConfig;
 import com.pronoleague.backend.infrastructure.security.SecurityConfig;
 
 /**
@@ -33,7 +38,7 @@ import com.pronoleague.backend.infrastructure.security.SecurityConfig;
  * On vérifie la traduction HTTP : codes de statut, forme des réponses, route publique.
  */
 @WebMvcTest(AuthController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JwtConfig.class})
 class AuthControllerTest {
 
     private static final String CORPS_VALIDE =
@@ -44,6 +49,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private RegisterUserUseCase registerUserUseCase;
+
+    @MockitoBean
+    private LoginUseCase loginUseCase;
 
     private ResultActions appel(String corps) throws Exception {
         return mockMvc.perform(
@@ -116,6 +124,42 @@ class AuthControllerTest {
     @Test
     void champs_manquants_renvoient_400() throws Exception {
         appel("{\"email\":\"max@test.fr\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+    }
+
+    // --- Connexion ---
+
+    private ResultActions connexion(String corps) throws Exception {
+        return mockMvc.perform(
+                post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    @Test
+    void connexion_reussie_renvoie_200_et_le_jeton() throws Exception {
+        when(loginUseCase.login(any(LoginCommand.class)))
+                .thenReturn(new AuthToken("le-jeton", Instant.parse("2030-01-01T00:00:00Z")));
+
+        connexion("{\"email\":\"max@test.fr\",\"motDePasse\":\"motdepasse123\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").value("le-jeton"))
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.expiresAt").exists());
+    }
+
+    @Test
+    void identifiants_incorrects_renvoient_401() throws Exception {
+        when(loginUseCase.login(any(LoginCommand.class))).thenThrow(new InvalidCredentialsException());
+
+        connexion("{\"email\":\"max@test.fr\",\"motDePasse\":\"mauvais\"}")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
+                .andExpect(jsonPath("$.message").value("Email ou mot de passe incorrect"));
+    }
+
+    @Test
+    void connexion_sans_mot_de_passe_renvoie_400() throws Exception {
+        connexion("{\"email\":\"max@test.fr\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
     }
