@@ -1,0 +1,83 @@
+.auth {
+  min-height: 100vh;
+  padding-bottom: var(--space-8);
+}
+
+.auth__hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  padding: 56px 0 48px;
+}
+
+.auth__pitch {
+  position: absolute;
+  right: -70px;
+  top: -40px;
+  width: 260px;
+  height: 260px;
+  opacity: 0.18;
+}
+
+.auth__inner {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 0 var(--space-4);
+}
+
+.auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.auth__slogan {
+  margin-top: 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.auth__tagline {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #dcefe3;
+}
+
+.auth__card {
+  margin-top: -24px;
+  position: relative;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-5);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth__title {
+  font-size: 26px;
+}
+
+.auth__footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.auth__footer a {
+  font-weight: 600;
+}

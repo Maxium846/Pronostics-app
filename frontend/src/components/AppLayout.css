@@ -1,0 +1,171 @@
+/* Mobile d'abord : barre d'onglets en bas. Au-delà de 768px : navigation dans l'en-tête. */
+
+.app {
+  min-height: 100vh;
+  padding-bottom: calc(var(--bottom-nav-height) + var(--space-4));
+}
+
+.app__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app__header-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  height: var(--header-height);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.app__brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-primary);
+}
+
+.app__nav {
+  display: none; /* visible seulement sur grand écran */
+  flex: 1;
+  gap: var(--space-6);
+  align-self: stretch;
+}
+
+.app__nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-1);
+  /* bordure transparente en haut aussi : le texte reste centré malgré le soulignement du bas */
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+  color: #3e4c43;
+  font-weight: 500;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.app__nav-link:hover {
+  color: var(--color-primary);
+}
+
+/* NavLink ajoute la classe "active" sur le lien de la page en cours */
+.app__nav-link.active {
+  color: var(--color-primary);
+  font-weight: 600;
+  border-bottom-color: var(--color-primary);
+}
+
+.app__user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.app__pseudo,
+.app__logout {
+  display: none;
+}
+
+.app__logout {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.app__main {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.app__tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  height: var(--bottom-nav-height);
+  padding-bottom: env(safe-area-inset-bottom); /* barre de l'iPhone */
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app__tab.active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .app {
+    padding-bottom: 0;
+  }
+
+  .app__header-inner {
+    height: 64px;
+    padding: 0 var(--space-6);
+  }
+
+  .app__brand {
+    font-size: 24px;
+  }
+
+  .app__nav {
+    display: flex;
+  }
+
+  .app__pseudo,
+  .app__logout {
+    display: inline-flex;
+  }
+
+  .app__pseudo {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .app__main {
+    padding: var(--space-8) var(--space-6) 48px;
+    gap: 28px;
+  }
+
+  .app__tabbar {
+    display: none;
+  }
+}

@@ -1,0 +1,17 @@
+.home__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px 28px;
+  align-items: flex-start;
+}
+
+/* Grand écran : matchs à gauche (large), ligues à droite. Petit écran : l'un sous l'autre. */
+.home__main {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+
+.home__side {
+  flex: 1 1 300px;
+  min-width: 0;
+}

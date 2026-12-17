@@ -2,14 +2,17 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { apiFetch } from '../api/client'
 import { saveToken } from '../auth/token'
-import './RegisterPage.css'
+import Alert from '../components/Alert'
+import AuthLayout from '../components/AuthLayout'
+import { messageErreur } from '../utils/format'
 
 const EMPTY_FORM = { email: '', motDePasse: '' }
 
 function LoginPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState(EMPTY_FORM)
-  const [status, setStatus] = useState({ type: 'idle', message: '' })
+  const [erreur, setErreur] = useState('')
+  const [enCours, setEnCours] = useState(false)
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -18,45 +21,36 @@ function LoginPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setStatus({ type: 'loading', message: '' })
-
+    setErreur('')
+    setEnCours(true)
     try {
-      const data = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(form),
-      })
+      const data = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify(form) })
       saveToken(data.accessToken)
       navigate('/', { replace: true })
-    } catch (error) {
-      setStatus({
-        type: 'error',
-        message: error.status ? error.message : 'Impossible de joindre le serveur',
-      })
+    } catch (err) {
+      setErreur(messageErreur(err))
+      setEnCours(false)
     }
   }
 
-  const isLoading = status.type === 'loading'
-
   return (
-    <section className="register">
-      <h1>Connexion</h1>
-
-      <form onSubmit={handleSubmit} className="register__form">
-        <label>
+    <AuthLayout
+      title="Connexion"
+      footer={
+        <>
+          Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} className="form">
+        <label className="field">
           Email
-          <input
-            type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-            autoComplete="email"
-            required
-          />
+          <input className="input" type="email" name="email" value={form.email} onChange={handleChange} autoComplete="email" required />
         </label>
-
-        <label>
+        <label className="field">
           Mot de passe
           <input
+            className="input"
             type="password"
             name="motDePasse"
             value={form.motDePasse}
@@ -65,22 +59,12 @@ function LoginPage() {
             required
           />
         </label>
-
-        <button type="submit" disabled={isLoading}>
-          {isLoading ? 'Connexion…' : 'Se connecter'}
+        {erreur && <Alert>{erreur}</Alert>}
+        <button type="submit" className="btn btn--block" disabled={enCours}>
+          {enCours ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>
-
-      {status.type === 'error' && (
-        <p className="register__message register__message--error" role="alert">
-          {status.message}
-        </p>
-      )}
-
-      <p className="register__switch">
-        Pas encore de compte ? <Link to="/inscription">Créer un compte</Link>
-      </p>
-    </section>
+    </AuthLayout>
   )
 }
 

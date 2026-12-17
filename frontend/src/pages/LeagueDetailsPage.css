@@ -1,0 +1,105 @@
+.league__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.league__title {
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+
+/* Bloc sombre du code d'invitation : c'est l'action la plus importante de la page */
+.league__invite {
+  background: var(--color-ink);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.league__invite-label {
+  font-size: 13px;
+  color: var(--color-on-ink-muted);
+}
+
+.league__invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.league__code {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: 3px;
+}
+
+.league__share {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.league__members {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.league__members-head {
+  padding: 14px 12px 10px;
+  flex-wrap: wrap;
+}
+
+.league__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.league__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.league__row--me {
+  background: var(--color-primary-soft);
+}
+
+.league__member {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.league__pseudo {
+  font-weight: 600;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.league__role {
+  font-size: 12px;
+  color: var(--color-muted);
+}
