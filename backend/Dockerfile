@@ -1,5 +1,5 @@
 # --- Étape 1 : compiler le projet ---
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 RUN mvn dependency:go-offline
