@@ -21,14 +21,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Limite le nombre de tentatives de connexion et d'inscription par adresse IP,
- * contre les attaques par force brute et la création de comptes en masse.
+ * Limite le nombre de tentatives de connexion, d'inscription et de « rejoindre une ligue » par adresse IP,
+ * contre les attaques par force brute, la création de comptes en masse et la recherche de codes d'invitation.
  * Au-delà de la limite : 429 Too Many Requests, avec l'en-tête Retry-After.
  */
 @Component
 class AuthRateLimitFilter extends OncePerRequestFilter {
 
-    private static final Set<String> ROUTES_LIMITEES = Set.of("/api/auth/login", "/api/auth/register");
+    // /api/leagues/join aussi : on empêche d'essayer des codes d'invitation en masse
+    private static final Set<String> ROUTES_LIMITEES =
+            Set.of("/api/auth/login", "/api/auth/register", "/api/leagues/join");
 
     private final AttemptLimiter limiter;
 
