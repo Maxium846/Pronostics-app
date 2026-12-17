@@ -1,0 +1,28 @@
+# Dependabot : GitHub vérifie chaque semaine si des dépendances ont une nouvelle version
+# ou une faille connue, et ouvre une pull request pour les mettre à jour.
+# La CI se lance sur chaque pull request : on ne fusionne que si elle est verte.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directories:
+      - /backend
+      - /frontend
+    schedule:
+      interval: weekly

@@ -1,0 +1,69 @@
+# Production : à lancer SUR LE SERVEUR, depuis le dossier infra :
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Les secrets viennent du fichier infra/.env du serveur (jamais commité, voir .env.prod.example).
+#
+# Seul Caddy est exposé sur Internet (ports 80 et 443).
+# Postgres, le backend et Nginx ne sont joignables QUE depuis le réseau interne de Docker.
+name: maligueprono
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pronoleague}
+      POSTGRES_USER: ${POSTGRES_USER:-pronoleague}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Variable DB_PASSWORD manquante dans infra/.env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    # Pas de "ports" : la base n'est pas accessible depuis Internet.
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-pronoleague}
+      DB_USER: ${POSTGRES_USER:-pronoleague}
+      DB_PASSWORD: ${DB_PASSWORD:?Variable DB_PASSWORD manquante}
+      JWT_SECRET: ${JWT_SECRET:?Variable JWT_SECRET manquante dans infra/.env}
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN:?Variable DOMAIN manquante}
+      # Limite la mémoire de Java : le serveur la partage avec Postgres, Nginx et Caddy
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Pas de "ports" : seul Nginx (réseau interne) appelle le backend.
+
+  frontend:
+    build: ../frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Pas de "ports" : Caddy lui transmet les requêtes par le réseau interne.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:?Variable DOMAIN manquante}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data       # certificats HTTPS : à conserver entre les redémarrages
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

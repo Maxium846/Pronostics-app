@@ -1,0 +1,28 @@
+# Caddy : porte d'entrée du site en production.
+# - obtient et renouvelle tout seul le certificat HTTPS (Let's Encrypt) pour le domaine ;
+# - redirige automatiquement http:// vers https:// ;
+# - transmet tout au conteneur frontend (Nginx), qui sert React et relaie /api/ au backend.
+# {$DOMAIN} est lu dans la variable d'environnement DOMAIN (voir docker-compose.prod.yml).
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Le navigateur n'utilisera plus que HTTPS pour ce site pendant 1 an
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# Empêche le navigateur de "deviner" le type d'un fichier
+		X-Content-Type-Options "nosniff"
+		# Interdit d'afficher le site dans une iframe (protection contre le clickjacking)
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Ne révèle pas le logiciel serveur utilisé
+		-Server
+	}
+
+	reverse_proxy frontend:80
+}
+
+# www.maligueprono.fr renvoie vers maligueprono.fr
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
